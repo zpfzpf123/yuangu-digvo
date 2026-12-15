@@ -1,0 +1,485 @@
+/* ============================================================
+ * app.css —— 界面皮肤与布局
+ * 设计取向：深色皮革底 + 金色描边，地图是唯一亮面，保证小屏可读。
+ * 布局：上下固定条 + 中间棋盘自适应，手机竖屏单手可达底部按钮。
+ * ============================================================ */
+
+:root {
+  --bg: #14110c;
+  --panel: #1e1a13;
+  --panel-2: #262017;
+  --line: #3a3125;
+  --gold: #e2b455;
+  --gold-dim: #8c7338;
+  --text: #efe6d2;
+  --muted: #a2937a;
+  --player: #3f86e0;
+  --enemy: #d9483b;
+  --neutral: #8b8578;
+  --ok: #63c07d;
+  --warn: #e08a3c;
+  --bad: #d9483b;
+  --touch: 44px; /* 最小可点尺寸，低于它手指容易点歪 */
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+}
+
+body { user-select: none; -webkit-user-select: none; }
+
+#app {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh; /* 移动端用动态视口，避免地址栏收缩时棋盘跳动 */
+  /* 宽屏上限：否则在 2K 显示器上棋盘和按钮会被拉到失真 */
+  max-width: 980px;
+  width: 100%;
+  margin: 0 auto;
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: env(safe-area-inset-bottom);
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+}
+
+/* ---------------- 顶部状态条 ---------------- */
+.hud {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap; /* 200% 缩放 / 极窄屏时允许换行，不出现横向滚动 */
+  gap: 8px;
+  padding: 8px 12px;
+  background: linear-gradient(180deg, #241f16, #1a1610);
+  border-bottom: 1px solid var(--line);
+}
+
+.hud-side { display: flex; align-items: center; gap: 8px; min-width: 0; flex-wrap: wrap; }
+.hud-right { gap: 6px; }
+
+.hud-turn {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--gold);
+  white-space: nowrap;
+}
+
+.hud-pill {
+  font-size: 12.5px;
+  color: var(--muted);
+  background: #100d09;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 3px 9px;
+  white-space: nowrap;
+}
+.hud-pill b { color: var(--text); font-weight: 700; }
+
+.hud-banner {
+  font-size: 12.5px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+  border: 1px solid transparent;
+}
+.hud-banner.player { color: #cfe4ff; background: rgba(63, 134, 224, .18); border-color: rgba(63, 134, 224, .5); }
+.hud-banner.enemy { color: #ffd9d4; background: rgba(217, 72, 59, .18); border-color: rgba(217, 72, 59, .5); }
+
+.icon-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: #100d09;
+  color: var(--gold);
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  flex: 0 0 auto;
+}
+.icon-btn:active { transform: scale(.94); }
+
+/* ---------------- 棋盘 ---------------- */
+.board-wrap {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px;
+  overflow: hidden;
+  background:
+    radial-gradient(120% 90% at 50% 0%, #211c14 0%, #14110c 70%);
+}
+
+#board {
+  display: block;
+  border-radius: 10px;
+  box-shadow: 0 0 0 1px #0b0906, 0 10px 30px rgba(0, 0, 0, .55);
+  touch-action: manipulation; /* 禁掉双击缩放，点格子不会误触 */
+  cursor: pointer;
+}
+
+/* ---------------- 底部操作区 ---------------- */
+.panel {
+  flex: 0 0 auto;
+  background: linear-gradient(180deg, #1c1811, #17130d);
+  border-top: 1px solid var(--line);
+}
+
+.panel-body {
+  padding: 10px 12px 4px;
+  /* 固定高度：面板内容多少都不许改棋盘尺寸，否则手指刚点的格子会跑掉 */
+  height: 160px;
+  max-width: 560px;
+  margin: 0 auto;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.panel-foot {
+  display: flex;
+  gap: 8px;
+  padding: 8px 12px 10px;
+  max-width: 560px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+/* ---------------- 通用控件 ---------------- */
+.btn {
+  flex: 1 1 auto;
+  min-height: var(--touch);
+  padding: 10px 14px;
+  border-radius: 11px;
+  border: 1px solid var(--line);
+  /* 先给纯色再叠渐变：对比度检测与老浏览器都能拿到真实底色 */
+  background-color: #262013;
+  background-image: linear-gradient(180deg, #2d2618, #221c13);
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  transition: transform .06s ease, filter .12s ease;
+  white-space: nowrap;
+}
+.btn:active { transform: scale(.975); filter: brightness(1.12); }
+.btn:disabled { opacity: .38; cursor: default; }
+.btn:disabled:active { transform: none; filter: none; }
+
+.btn-primary {
+  background-color: #d9a83c;
+  background-image: linear-gradient(180deg, #e6bd63, #c9962f);
+  border-color: #f0d08a;
+  color: #2a2008;
+  font-weight: 800;
+}
+.btn-ghost { flex: 0 0 auto; min-width: 84px; color: var(--muted); }
+.btn-danger { background-color: #8f2f26; background-image: linear-gradient(180deg, #a83a30, #7f2a22); border-color: #d1483b; color: #fff2ef; }
+
+/* 长按 / 点击时不要出现文字选中 */
+.btn, .icon-btn { -webkit-user-select: none; user-select: none; }
+
+/* ---------------- 面板内容 ---------------- */
+.hint {
+  font-size: 13.5px;
+  color: var(--muted);
+  line-height: 1.55;
+  margin: 0;
+}
+.hint b { color: var(--gold); }
+
+.section-title {
+  font-size: 12px;
+  color: var(--muted);
+  letter-spacing: .04em;
+  margin: 0 0 6px;
+}
+
+/* 面板小标题行：左标题 + 右侧文字按钮，不额外占竖向空间 */
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+.panel-head .section-title { margin: 0; }
+.link-btn {
+  background: none;
+  border: 0;
+  padding: 2px 4px;
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 12.5px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  min-height: 28px;
+}
+.link-btn:active { color: var(--gold); }
+
+/* 单位信息卡 */
+.unit-card { display: flex; gap: 10px; align-items: center; }
+
+.unit-badge {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  font-size: 20px;
+  font-weight: 800;
+  border: 1px solid #ffffff22;
+}
+.unit-badge.player { background: linear-gradient(180deg, #2563b8, #1a4680); }
+.unit-badge.enemy { background: linear-gradient(180deg, #b8352a, #7f231b); }
+
+.unit-main { min-width: 0; flex: 1 1 auto; }
+
+.unit-name {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 700;
+  margin-bottom: 3px;
+}
+.unit-name small { font-size: 12px; color: var(--muted); font-weight: 500; }
+
+.hp-bar {
+  height: 7px;
+  border-radius: 999px;
+  background: #0d0a07;
+  overflow: hidden;
+  border: 1px solid #00000055;
+}
+.hp-bar > i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  transition: width .22s ease, background .22s ease;
+}
+
+/* 属性小字 */
+.unit-stats {
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--muted);
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.unit-stats span b { color: var(--text); }
+.unit-stats .acted { color: var(--warn); font-weight: 700; }
+
+/* 动作按钮群：窄屏横向滚动，避免挤压 */
+.actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+}
+.actions .btn { flex: 0 0 auto; min-width: 96px; }
+
+/* 招兵列表：两列网格，名字与价格一行、属性一行，150px 面板里正好放下 4 个 */
+.recruit-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 7px;
+  margin-top: 6px;
+}
+.recruit-item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  padding: 7px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: linear-gradient(180deg, #2a2318, #201a12);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+  min-height: 50px;
+}
+.recruit-item:active { transform: scale(.98); }
+.recruit-item:disabled { opacity: .4; }
+.ri-name { white-space: nowrap; }
+.ri-stat { font-size: 11.5px; font-weight: 500; color: var(--muted); white-space: nowrap; }
+.recruit-item .price { color: var(--gold); font-weight: 800; }
+
+/* 敌方回合提示：呼吸灯效果，提示"不是你操作" */
+.ai-thinking {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  color: #ffcfc9;
+}
+.ai-dot {
+  width: 9px; height: 9px; border-radius: 50%;
+  background: var(--enemy);
+  animation: pulse 1s ease-in-out infinite;
+}
+@keyframes pulse { 0%, 100% { opacity: .3; transform: scale(.8); } 50% { opacity: 1; transform: scale(1.15); } }
+
+/* ---------------- 浮层（开始 / 规则 / 结算） ---------------- */
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  background: rgba(8, 6, 4, .82);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  overflow-y: auto;
+}
+.overlay[hidden] { display: none; }
+
+.overlay-card {
+  width: min(520px, 100%);
+  background: linear-gradient(180deg, #241e15, #191510);
+  border: 1px solid var(--gold-dim);
+  border-radius: 16px;
+  padding: 22px 20px 18px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, .7);
+  animation: rise .18s ease-out;
+  margin: auto;
+}
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+.overlay h1 {
+  margin: 0 0 4px;
+  font-size: 26px;
+  letter-spacing: .14em;
+  color: var(--gold);
+  text-align: center;
+}
+.overlay .sub {
+  margin: 0 0 18px;
+  text-align: center;
+  font-size: 12.5px;
+  color: var(--muted);
+  letter-spacing: .08em;
+}
+.overlay h2 { margin: 0 0 10px; font-size: 20px; color: var(--gold); text-align: center; }
+.overlay .stack { display: flex; flex-direction: column; gap: 9px; margin-top: 14px; }
+.overlay .stack .btn { flex: none; width: 100%; }
+
+.rules { font-size: 13.5px; line-height: 1.7; color: #d8cdb6; }
+.rules h3 { margin: 14px 0 4px; font-size: 13.5px; color: var(--gold); }
+.rules ul { margin: 0; padding-left: 18px; }
+.rules li { margin-bottom: 3px; }
+.rules .kbd {
+  display: inline-block;
+  padding: 0 5px;
+  border-radius: 4px;
+  background: #0f0c08;
+  border: 1px solid var(--line);
+  font-size: 12px;
+  color: var(--gold);
+}
+
+.result-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 14px 0 4px;
+}
+.result-stats div {
+  background: #0f0c08;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 9px 6px;
+  text-align: center;
+}
+.result-stats b { display: block; font-size: 19px; color: var(--gold); }
+.result-stats span { font-size: 11.5px; color: var(--muted); }
+
+/* 一次性轻提示：出现在面板上方，1.5 秒后自动消失，不挡操作 */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(env(safe-area-inset-bottom) + 92px);
+  transform: translateX(-50%);
+  z-index: 60;
+  max-width: 86vw;
+  padding: 9px 16px;
+  border-radius: 999px;
+  background: rgba(24, 19, 13, .96);
+  border: 1px solid var(--gold-dim);
+  color: var(--text);
+  font-size: 13px;
+  line-height: 1.4;
+  text-align: center;
+  pointer-events: none;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .55);
+  animation: toastIn .18s ease, toastOut .32s ease 1.16s forwards;
+}
+@keyframes toastIn { from { opacity: 0; transform: translate(-50%, 10px); } to { opacity: 1; transform: translate(-50%, 0); } }
+@keyframes toastOut { to { opacity: 0; transform: translate(-50%, -8px); } }
+
+/* 横屏矮屏（手机横放）：压缩上下条，保证棋盘高度 */
+/* 横屏矮屏（手机横放）：改成「棋盘在左、面板在右」，
+   否则棋盘被上下两条挤成一小块，左右全是空白 */
+@media (orientation: landscape) and (max-height: 520px) {
+  #app {
+    display: grid;
+    grid-template-columns: 1fr 300px;
+    grid-template-rows: auto 1fr;
+    grid-template-areas:
+      "hud hud"
+      "board panel";
+  }
+  .hud { grid-area: hud; padding: 4px 10px; }
+  .board-wrap { grid-area: board; padding: 4px; }
+
+  .panel {
+    grid-area: panel;
+    display: flex;
+    flex-direction: column;
+    border-top: 0;
+    border-left: 1px solid var(--line);
+  }
+  .panel-body {
+    flex: 1 1 auto;
+    height: auto;
+    max-width: none;
+    padding: 8px 10px 4px;
+  }
+  .panel-foot { padding: 6px 10px 8px; max-width: none; }
+  .btn { min-height: 38px; padding: 7px 10px; font-size: 13.5px; }
+  .unit-badge { width: 38px; height: 38px; font-size: 17px; }
+  .recruit-grid { grid-template-columns: 1fr; }
+}
+
+/* 尊重"减少动效"系统设置：关掉呼吸灯与过渡 */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .001ms !important;
+  }
+}

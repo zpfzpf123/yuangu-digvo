@@ -1,0 +1,17 @@
+{
+  "name": "远古帝国 · 单场战棋",
+  "short_name": "远古帝国",
+  "description": "诺基亚时代的回合制战棋复刻：12×9 战场、招兵、占村抢桥、击杀敌方指挥官。",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#14110c",
+  "theme_color": "#14110c",
+  "lang": "zh-CN",
+  "categories": ["games", "strategy"],
+  "icons": [
+    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

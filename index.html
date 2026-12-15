@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<!-- viewport-fit=cover：iPhone 刘海/底部横条区域不留白；不写 maximum-scale，保留用户缩放能力 -->
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>远古帝国 · 单场战棋</title>
+
+<!-- 主题色与 iOS 全屏（添加到主屏幕后没有地址栏，像原生 App） -->
+<meta name="theme-color" content="#14110c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="远古帝国">
+
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icon-180.png">
+<link rel="icon" href="./icon-192.png" type="image/png">
+<link rel="stylesheet" href="./css/app.css">
+</head>
+<body>
+
+<div id="app">
+  <!-- 顶部状态条：回合、金币、兵力、当前回合方 -->
+  <header class="hud" id="hud">
+    <div class="hud-side">
+      <span class="hud-turn" id="turnLabel">第 1 回合</span>
+      <span class="hud-pill" id="goldLabel">金币 60</span>
+      <span class="hud-pill" id="armyLabel">兵力 4</span>
+    </div>
+    <div class="hud-side hud-right">
+      <span class="hud-banner" id="sideLabel">我方回合</span>
+      <button class="icon-btn" id="btnHelp" type="button" aria-label="玩法说明">?</button>
+    </div>
+  </header>
+
+  <!-- 棋盘区：canvas 按可用空间自动缩放 -->
+  <main class="board-wrap" id="boardWrap">
+    <canvas id="board" aria-label="战场棋盘"></canvas>
+  </main>
+
+  <!-- 底部操作区：上半是随局面变化的内容，下半是常驻的结束回合 -->
+  <footer class="panel">
+    <div class="panel-body" id="panelBody"></div>
+    <div class="panel-foot">
+      <button class="btn btn-ghost" id="btnRestart" type="button">重开</button>
+      <button class="btn btn-primary" id="btnEndTurn" type="button">结束回合</button>
+    </div>
+  </footer>
+</div>
+
+<!-- 全屏浮层：开始页 / 玩法说明 / 结算，内容由 ui.js 填充 -->
+<div class="overlay" id="overlay" hidden>
+  <div class="overlay-card" id="overlayCard"></div>
+</div>
+
+<!-- 脚本按依赖顺序加载：data → rules → render → ui → main（不用 ES module，双击 index.html 也能跑） -->
+<script src="./js/data.js"></script>
+<script src="./js/rules.js"></script>
+<script src="./js/render.js"></script>
+<script src="./js/ui.js"></script>
+<script src="./js/main.js"></script>
+</body>
+</html>
